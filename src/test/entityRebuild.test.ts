@@ -82,6 +82,34 @@ test('an entity generated before 4.1 is read back from its migrations, model and
     });
 });
 
+test('optional parents and column sizes are read back for a package that writes them', () => {
+    const invoices = (version: string): string =>
+        project({
+            'vendor/composer/installed.json': JSON.stringify({ packages: [{ name: 'nameless/laravel-api-generator', version }] }),
+            'database/migrations/2026_01_01_000000_create_invoices_table.php': `<?php Schema::create('invoices', function (Blueprint $table) {
+                $table->id();
+                $table->string('reference', 255);
+                $table->string('address', 500);
+                $table->foreignId('customer_id')->nullable()->constrained('customers')->nullOnDelete();
+                $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
+            });`,
+            'app/Models/Invoice.php': `<?php class Invoice extends Model {
+                public function customer(): BelongsTo { return $this->belongsTo(Customer::class); }
+                public function company(): BelongsTo { return $this->belongsTo(Company::class); }
+            }`,
+        });
+
+    assert.deepEqual(rebuildEntity(invoices('4.3.0'), 'Invoice')?.entity.fields, {
+        reference: { type: 'string' },
+        address: { type: 'string', rules: 'max:500' },
+        customer_id: { type: 'bigint', nullable: true },
+    });
+    assert.deepEqual(rebuildEntity(invoices('4.2.0'), 'Invoice')?.entity.fields, {
+        reference: { type: 'string' },
+        address: { type: 'string' },
+    });
+});
+
 test('the options come from the files the entity was generated with', () => {
     const root = project({
         'database/migrations/2026_01_01_000000_create_people_table.php': `<?php Schema::create('people', function (Blueprint $table) { $table->string('code')->primary(); });`,

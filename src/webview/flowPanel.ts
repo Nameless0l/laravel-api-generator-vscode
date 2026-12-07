@@ -10,7 +10,7 @@ import { DraftStore } from '../services/drafts';
 import { EntityScanner } from '../services/entityScanner';
 import { analyzeProtocolErrors, presentSuggestion } from '../services/errorAnalyzer';
 import { LaravelDetector } from '../services/laravelDetector';
-import { PREVIEW_MIN_VERSION, readInstalledVersion, supportsMcpTools, versionSupport } from '../services/packageState';
+import { PREVIEW_MIN_VERSION, readInstalledVersion, supportsMcpTools, supportsOptionalParents, versionSupport } from '../services/packageState';
 import { openPlanned, openPlannedDiff, openPlannedDiffs, rememberPlanned } from '../services/plannedContent';
 import { planView } from '../services/planView';
 import { parseSchemaDraft } from '../services/schemaDraft';
@@ -214,12 +214,12 @@ export class FlowPanel {
                 break;
             case 'describe:send':
                 if (message.text && message.text.trim() !== '') {
-                    await this.draftSchema(describePrompt(message.text, message.context !== false ? this.existingEntities() : []), message.model);
+                    await this.draftSchema(describePrompt(message.text, message.context !== false ? this.existingEntities() : [], supportsOptionalParents(this.root)), message.model);
                 }
                 break;
             case 'describe:adjust':
                 if (this.draft && message.text && message.text.trim() !== '') {
-                    await this.draftSchema(adjustPrompt(this.draft.text, message.text, message.context !== false ? this.existingEntities() : []), message.model);
+                    await this.draftSchema(adjustPrompt(this.draft.text, message.text, message.context !== false ? this.existingEntities() : [], supportsOptionalParents(this.root)), message.model);
                 }
                 break;
             case 'describe:draft':

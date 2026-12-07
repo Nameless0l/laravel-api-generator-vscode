@@ -2,6 +2,20 @@
 
 All notable changes to the Laravel API Generator VS Code extension will be documented in this file.
 
+## [Unreleased]
+
+Pairs with `nameless/laravel-api-generator` 4.3 and still works with 3.9 or later.
+
+### Added
+- **Optional parents.** With package 4.3, a schema drafted from a description can make a parent optional: the prompt tells the model to declare the foreign key as a nullable field, `customer_id: bigint nullable` next to `customer: belongsTo Customer`.
+
+### Changed
+- The bundled agent skill follows package 4.3: the rules of a field add to those of its type, and columns are sized for the values the rules accept.
+
+### Fixed
+- The builder shows the foreign key the package writes when a relation has its own name: `author_id` for an `author` that is a `User`, not `user_id`.
+- An entity generated before package 4.1 keeps its optional parents and the length of its strings when it is regenerated with package 4.3.
+
 ## [1.4.0] - 2026-11-11
 
 Pairs with `nameless/laravel-api-generator` 4.2 and still works with 3.9 or later.

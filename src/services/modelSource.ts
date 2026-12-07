@@ -13,6 +13,7 @@ export interface Column {
     default?: string;
     enumValues?: string[];
     references?: string;
+    length?: number;
 }
 
 /** Fillable columns of a model, from `$fillable` or, on Laravel 13, `#[Fillable([...])]`. */
@@ -118,6 +119,9 @@ export function migrationColumns(content: string): Column[] {
         const defaultValue = /->\s*default\(\s*((?:'[^']*'|"[^"]*"|[^)]*))\s*\)/.exec(chain);
         if (defaultValue) {
             column.default = unquote(defaultValue[1]);
+        }
+        if (method === 'string' && /^\d+$/.test(args[1] ?? '')) {
+            column.length = Number(args[1]);
         }
         if (method === 'enum') {
             column.enumValues = [...(args.slice(1).join(',').matchAll(/['"]([^'"]+)['"]/g))].map((m) => m[1]);
