@@ -21,7 +21,13 @@ const EXAMPLE = [
     '      name: string unique',
 ];
 
-export function describePrompt(description: string, existingEntities: string[]): string {
+function leftOut(optionalParents: boolean): string {
+    const exception = optionalParents ? ', except the foreign key of an optional parent: customer_id: bigint nullable next to customer: belongsTo Customer' : '';
+
+    return `Leave out id, timestamps and foreign keys, which the generator adds${exception}.`;
+}
+
+export function describePrompt(description: string, existingEntities: string[], optionalParents = false): string {
     return [
         `Write the api-schema.yaml of a Laravel REST API for this description: ${description.trim()}`,
         '',
@@ -32,14 +38,14 @@ export function describePrompt(description: string, existingEntities: string[]):
         'Entity names are PascalCase and singular, field names snake_case.',
         `Field types: ${FIELD_TYPES.join(', ')}, or enum(a,b) without spaces for a fixed list of values, followed by nullable, unique or default=<value> when needed.`,
         `Relation types: ${RELATION_TYPES.join(', ')}. Declare each relation on one side only.`,
-        'Leave out id, timestamps and foreign keys, which the generator adds.',
+        leftOut(optionalParents),
         ...(existingEntities.length > 0
             ? [`The project already has these entities, so relate to them instead of redefining them: ${existingEntities.join(', ')}.`]
             : []),
     ].join('\n');
 }
 
-export function adjustPrompt(schema: string, instruction: string, existingEntities: string[]): string {
+export function adjustPrompt(schema: string, instruction: string, existingEntities: string[], optionalParents = false): string {
     return [
         'Here is the api-schema.yaml of a Laravel REST API:',
         '',
@@ -53,7 +59,7 @@ export function adjustPrompt(schema: string, instruction: string, existingEntiti
         'Entity names are PascalCase and singular, field names snake_case.',
         `Field types: ${FIELD_TYPES.join(', ')}, or enum(a,b) without spaces for a fixed list of values, followed by nullable, unique or default=<value> when needed.`,
         `Relation types: ${RELATION_TYPES.join(', ')}. Declare each relation on one side only.`,
-        'Leave out id, timestamps and foreign keys, which the generator adds.',
+        leftOut(optionalParents),
         ...(existingEntities.length > 0
             ? [`The project already has these entities, so relate to them instead of redefining them: ${existingEntities.join(', ')}.`]
             : []),

@@ -141,6 +141,7 @@ export interface ApiSchemaField {
     unique?: boolean;
     default?: string;
     enum?: string[];
+    rules?: string;
 }
 
 export interface ApiSchemaEntity {

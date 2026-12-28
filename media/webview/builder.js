@@ -257,7 +257,7 @@
             return '';
         }
         if (rel.type === 'belongsTo') {
-            return t('builder.foreignKey', `${snake(target)}_id`);
+            return t('builder.foreignKey', `${snake(rel.role.trim() || defaultRole(rel))}_id`);
         }
         if (rel.type === 'belongsToMany') {
             return t('builder.pivot', [snake(entity || 'entity'), snake(target)].sort().join('_'));

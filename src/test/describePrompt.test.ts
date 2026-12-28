@@ -28,6 +28,13 @@ test('a follow-up sends the drafted schema back with what to change', () => {
     assert.doesNotMatch(adjustPrompt(schema, 'add a price', []), /already has/);
 });
 
+test('optional parents are explained only to a package that reads them', () => {
+    assert.match(describePrompt('a shop', [], true), /except the foreign key of an optional parent: customer_id: bigint nullable/);
+    assert.match(adjustPrompt('entities: {}', 'add orders', [], true), /except the foreign key of an optional parent/);
+    assert.match(describePrompt('a shop', []), /foreign keys, which the generator adds\./);
+    assert.doesNotMatch(describePrompt('a shop', []), /optional parent/);
+});
+
 test('the schema is taken from a yaml block, or from the whole answer', () => {
     const fenced = 'Here it is:\n\n```yaml\nentities:\n  Book:\n    fields:\n      title: string\n```\nEnjoy.';
     const bare = 'entities:\n  Book:\n    fields:\n      title: string';

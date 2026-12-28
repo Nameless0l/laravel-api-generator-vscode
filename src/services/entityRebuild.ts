@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { ApiSchema, ApiSchemaEntity, ApiSchemaField, FlowOptions } from '../types';
 import { Column, migrationColumns, modelRelations, usesSoftDeletes } from './modelSource';
+import { supportsOptionalParents } from './packageState';
 import { pluralize } from './planView';
 
 export type RebuiltOptions = Pick<FlowOptions, 'pest' | 'queryBuilder' | 'jsonApi' | 'mcp'>;
@@ -31,6 +32,7 @@ export function rebuildEntity(root: string, name: string): RebuiltEntity | undef
     const parentTables = new Set(parents.map((relation) => tableName(relation.target)));
     const parentKeys = parents.map((relation) => `${snake(relation.method)}_`);
     const enums = enumValues(root, model);
+    const optionalParents = supportsOptionalParents(root);
 
     const columns = new Map<string, Column>();
     for (const column of migrations.flatMap(migrationColumns)) {
@@ -42,10 +44,16 @@ export function rebuildEntity(root: string, name: string): RebuiltEntity | undef
         const foreignKey =
             parentKeys.some((prefix) => column.name === `${prefix}id`) ||
             (column.references !== undefined && (parentTables.has(column.references) || parentKeys.some((prefix) => column.name.startsWith(prefix))));
+        if (foreignKey && column.nullable && optionalParents) {
+            fields[column.name] = { type: column.type, nullable: true };
+        }
         if ((column.primary && column.name === 'id') || foreignKey) {
             continue;
         }
         fields[column.name] = schemaField(column, enums.get(column.name));
+        if (optionalParents && column.length !== undefined && column.length !== 255) {
+            fields[column.name].rules = `max:${column.length}`;
+        }
     }
 
     const entity: ApiSchemaEntity = { fields };

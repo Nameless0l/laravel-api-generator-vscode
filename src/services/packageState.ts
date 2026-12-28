@@ -11,6 +11,8 @@ export const OPENAPI_MIN_VERSION = '3.13.0';
 
 export const MCP_TOOLS_MIN_VERSION = '4.2.0';
 
+export const OPTIONAL_PARENTS_MIN_VERSION = '4.3.0';
+
 export type PreviewSupport = 'supported' | 'tooOld' | 'unknown';
 
 export type PackageState =
@@ -94,6 +96,12 @@ export function supportsMcpTools(root: string): boolean {
 /** `--add-fields` reads `:nullable` and `:unique` since 4.2. */
 export function supportsFieldModifiers(root: string): boolean {
     return supportsMcpTools(root);
+}
+
+/** Since 4.3 a nullable field named like the foreign key makes the parent optional. */
+export function supportsOptionalParents(root: string): boolean {
+    const version = readInstalledVersion(root);
+    return version !== null && versionSupport(version, OPTIONAL_PARENTS_MIN_VERSION) !== 'tooOld';
 }
 
 export function detectPackageState(root: string, declared: boolean): PackageState {
