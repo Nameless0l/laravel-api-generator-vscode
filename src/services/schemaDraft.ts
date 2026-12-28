@@ -192,7 +192,8 @@ function fromJson(text: string): DraftEntity[] | null {
                   )
         ),
         relations: Object.entries(entity?.relations ?? {}).flatMap(([relation, value]) => {
-            const [type, target] = String(value).trim().split(/\s+/);
+            const mapping = value as { type?: string; model?: string } | null;
+            const [type, target] = typeof mapping === 'object' && mapping !== null ? [mapping.type, mapping.model] : String(value).trim().split(/\s+/);
             return type && target ? [{ name: relation, type, target }] : [];
         }),
     }));

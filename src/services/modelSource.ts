@@ -2,6 +2,8 @@ export interface ModelRelation {
     method: string;
     type: string;
     target: string;
+    /** The foreign key or the pivot table given after the class. */
+    key?: string;
 }
 
 export interface Column {
@@ -33,11 +35,11 @@ export function enumClasses(content: string): string[] {
 
 /** Relationship methods of a model: `public function author(): BelongsTo { return $this->belongsTo(Author::class); }`. */
 export function modelRelations(content: string): ModelRelation[] {
-    const pattern = /public\s+function\s+(\w+)\s*\(\s*\)\s*(?::\s*[\w\\|?]+)?\s*\{[^}]*?\$this->(belongsTo|hasMany|hasOne|belongsToMany|morphTo|morphMany|morphOne)\s*\(\s*([\w\\]+::class)?/g;
+    const pattern = /public\s+function\s+(\w+)\s*\(\s*\)\s*(?::\s*[\w\\|?]+)?\s*\{[^}]*?\$this->(belongsTo|hasMany|hasOne|belongsToMany|morphTo|morphMany|morphOne)\s*\(\s*([\w\\]+::class)?(?:\s*,\s*['"](\w+)['"])?/g;
     const relations: ModelRelation[] = [];
     for (const match of content.matchAll(pattern)) {
         const target = match[3] ? match[3].replace(/::class$/, '').split('\\').pop() ?? '' : '';
-        relations.push({ method: match[1], type: match[2], target });
+        relations.push({ method: match[1], type: match[2], target, ...(match[4] && !match[2].startsWith('morph') ? { key: match[4] } : {}) });
     }
     return relations;
 }

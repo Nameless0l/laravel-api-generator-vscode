@@ -144,9 +144,16 @@ export interface ApiSchemaField {
     rules?: string;
 }
 
+export interface ApiSchemaRelation {
+    type: string;
+    model: string;
+    foreignKey?: string;
+    pivotTable?: string;
+}
+
 export interface ApiSchemaEntity {
     fields: Record<string, ApiSchemaField>;
-    relations?: Record<string, string>;
+    relations?: Record<string, string | ApiSchemaRelation>;
     soft_deletes?: boolean;
 }
 
