@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { importedField, TableColumn } from '../services/tableImport';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -740,7 +741,7 @@ export class GeneratorPanel {
             return;
         }
 
-        let detail: { table: string; columns: Array<{ name: string; type: string; nullable: boolean }>; soft_deletes: boolean };
+        let detail: { table: string; columns: TableColumn[]; soft_deletes: boolean };
         try {
             detail = JSON.parse(this.extractJson(detailResult.output));
         } catch (e: unknown) {
@@ -752,7 +753,7 @@ export class GeneratorPanel {
             type: 'dbImportResult',
             entity: {
                 name: this.tableToEntityName(detail.table),
-                fields: detail.columns.map((c) => ({ name: c.name, type: c.type, nullable: c.nullable })),
+                fields: detail.columns.map(importedField),
                 softDeletes: detail.soft_deletes,
             },
         });
