@@ -2,7 +2,7 @@
 
 All notable changes to the Laravel API Generator VS Code extension will be documented in this file.
 
-## [Unreleased]
+## [1.5.1] - 2026-12-28
 
 ### Changed
 - The bundled agent skill and the schema validation describe the custom names of a relation: `foreignKey`, `pivotTable` and the morph `name`.
