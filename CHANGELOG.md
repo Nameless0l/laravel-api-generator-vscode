@@ -2,7 +2,7 @@
 
 All notable changes to the Laravel API Generator VS Code extension will be documented in this file.
 
-## [Unreleased]
+## [1.5.3] - 2026-12-28
 
 ### Changed
 - The bundled agent skill says that the responses give the foreign keys, as package 4.4 does.
