@@ -2,7 +2,7 @@
 
 All notable changes to the Laravel API Generator VS Code extension will be documented in this file.
 
-## [Unreleased]
+## [1.5.0] - 2026-12-28
 
 Pairs with `nameless/laravel-api-generator` 4.3 and still works with 3.9 or later.
 
