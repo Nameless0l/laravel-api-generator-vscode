@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { ApiSchema, ApiSchemaEntity, ApiSchemaField, FlowOptions } from '../types';
-import { Column, migrationColumns, modelRelations, usesSoftDeletes } from './modelSource';
+import { ApiSchema, ApiSchemaEntity, ApiSchemaField, ApiSchemaRelation, FlowOptions } from '../types';
+import { Column, migrationColumns, ModelRelation, modelRelations, usesSoftDeletes } from './modelSource';
 import { supportsOptionalParents } from './packageState';
 import { pluralize } from './planView';
 
@@ -43,6 +43,7 @@ export function rebuildEntity(root: string, name: string): RebuiltEntity | undef
     for (const column of columns.values()) {
         const foreignKey =
             parentKeys.some((prefix) => column.name === `${prefix}id`) ||
+            parents.some((relation) => column.name === relation.key) ||
             (column.references !== undefined && (parentTables.has(column.references) || parentKeys.some((prefix) => column.name.startsWith(prefix))));
         if (foreignKey && column.nullable && optionalParents) {
             fields[column.name] = { type: column.type, nullable: true };
@@ -58,13 +59,42 @@ export function rebuildEntity(root: string, name: string): RebuiltEntity | undef
 
     const entity: ApiSchemaEntity = { fields };
     if (relations.length > 0) {
-        entity.relations = Object.fromEntries(relations.map((relation) => [relation.method, relation.target ? `${relation.type} ${relation.target}` : relation.type]));
+        entity.relations = Object.fromEntries(relations.map((relation) => [relation.method, schemaRelation(relation, parentKey(relation, parents, [...columns.values()]))]));
     }
     if (usesSoftDeletes(model) || migrations.some(usesSoftDeletes)) {
         entity.soft_deletes = true;
     }
 
     return { entity, options: generatedOptions(root, name) };
+}
+
+/**
+ * The foreign key of a belongsTo whose column does not follow its name. Models
+ * generated before 4.3.1 do not hold it, the migration does.
+ */
+function parentKey(relation: ModelRelation, parents: ModelRelation[], columns: Column[]): string | undefined {
+    if (relation.type !== 'belongsTo' || relation.key) {
+        return relation.key;
+    }
+    const table = tableName(relation.target);
+    const candidates = columns.filter((column) => column.references === table);
+    if (candidates.some((column) => column.name.startsWith(`${snake(relation.method)}_`)) || parents.filter((parent) => tableName(parent.target) === table).length > 1) {
+        return undefined;
+    }
+    return candidates.length === 1 ? candidates[0].name : undefined;
+}
+
+function schemaRelation(relation: ModelRelation, key: string | undefined): string | ApiSchemaRelation {
+    if (!relation.target) {
+        return relation.type;
+    }
+    if (key && ['belongsTo', 'hasOne', 'hasMany'].includes(relation.type)) {
+        return { type: relation.type, model: relation.target, foreignKey: key };
+    }
+    if (key && relation.type === 'belongsToMany') {
+        return { type: relation.type, model: relation.target, pivotTable: key };
+    }
+    return `${relation.type} ${relation.target}`;
 }
 
 export function rebuiltSchema(name: string, entity: ApiSchemaEntity, options: RebuiltOptions): ApiSchema {

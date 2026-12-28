@@ -117,7 +117,7 @@ export function editableFromSchema(name: string, entity: ApiSchemaEntity): Edita
             return entry;
         }),
         relations: Object.entries(entity.relations ?? {}).map(([role, value]) => {
-            const [type, target = ''] = value.trim().split(/\s+/);
+            const [type, target = ''] = typeof value === 'string' ? value.trim().split(/\s+/) : [value.type, value.model];
             return { type, target, role };
         }),
         softDeletes: entity.soft_deletes === true,

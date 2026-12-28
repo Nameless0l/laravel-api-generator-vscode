@@ -2,6 +2,14 @@
 
 All notable changes to the Laravel API Generator VS Code extension will be documented in this file.
 
+## [1.5.1] - 2026-12-28
+
+### Changed
+- The bundled agent skill and the schema validation describe the custom names of a relation: `foreignKey`, `pivotTable` and the morph `name`.
+
+### Fixed
+- An entity generated before package 4.1 keeps the foreign keys and pivot tables that have their own name when it is regenerated. A `borrower` stored in `reader_id` came back as `borrower_id`.
+
 ## [1.5.0] - 2026-12-28
 
 Pairs with `nameless/laravel-api-generator` 4.3 and still works with 3.9 or later.

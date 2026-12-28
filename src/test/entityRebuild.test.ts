@@ -82,6 +82,42 @@ test('an entity generated before 4.1 is read back from its migrations, model and
     });
 });
 
+test('the custom names of the relations are read back from the model or the migration', () => {
+    const rental = (borrower: string): string =>
+        project({
+            'database/migrations/2026_01_01_000000_create_rentals_table.php': `<?php Schema::create('rentals', function (Blueprint $table) {
+                $table->id();
+                $table->integer('days');
+                $table->foreignId('reader_id')->constrained('readers')->cascadeOnDelete();
+            });`,
+            'app/Models/Rental.php': `<?php class Rental extends Model {
+                public function borrower(): BelongsTo
+                {
+                    return $this->belongsTo(${borrower});
+                }
+                public function stickers(): BelongsToMany
+                {
+                    return $this->belongsToMany(Sticker::class, 'rental_labels');
+                }
+                public function payments(): HasMany
+                {
+                    return $this->hasMany(Payment::class, 'contract_id');
+                }
+            }`,
+        });
+
+    for (const borrower of ["Reader::class, 'reader_id'", 'Reader::class']) {
+        assert.deepEqual(rebuildEntity(rental(borrower), 'Rental')?.entity, {
+            fields: { days: { type: 'integer' } },
+            relations: {
+                borrower: { type: 'belongsTo', model: 'Reader', foreignKey: 'reader_id' },
+                stickers: { type: 'belongsToMany', model: 'Sticker', pivotTable: 'rental_labels' },
+                payments: { type: 'hasMany', model: 'Payment', foreignKey: 'contract_id' },
+            },
+        });
+    }
+});
+
 test('optional parents and column sizes are read back for a package that writes them', () => {
     const invoices = (version: string): string =>
         project({
