@@ -2,7 +2,7 @@
 
 All notable changes to the Laravel API Generator VS Code extension will be documented in this file.
 
-## [Unreleased]
+## [1.5.2] - 2026-12-28
 
 ### Changed
 - The bundled agent skill says that a date can declare its `date_format`, which the package stores as the right day.
