@@ -2,6 +2,14 @@
 
 All notable changes to the Laravel API Generator VS Code extension will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Importing a database table into the form brings the defaults of its columns, and its primary key when the database does not number it, such as a `CHAR(2)` code or a UUID. Needs package 4.6.
+
+### Changed
+- The bundled agent skill says that tables outside Laravel's conventions are read, and describes the `table_left_out` warning.
+
 ## [1.6.0] - 2026-12-29
 
 Pairs with `nameless/laravel-api-generator` 4.5 and still works with 3.9 or later.

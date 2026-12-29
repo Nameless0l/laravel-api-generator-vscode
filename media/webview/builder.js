@@ -1508,7 +1508,7 @@
         const previous = snapshot();
         state.name = entity.name;
         state.fields = entity.fields.map((column) =>
-            blankField({ name: column.name, type: rt.fieldTypes.includes(column.type) ? column.type : 'string', nullable: !!column.nullable, unique: !!column.unique, enumValues: column.enumValues })
+            blankField({ name: column.name, type: rt.fieldTypes.includes(column.type) ? column.type : 'string', nullable: !!column.nullable, unique: !!column.unique, enumValues: column.enumValues, default: column.default, primary: !!column.primary })
         );
         if (state.fields.length === 0) {
             state.fields.push(blankField());
