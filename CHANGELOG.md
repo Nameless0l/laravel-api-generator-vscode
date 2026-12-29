@@ -2,7 +2,9 @@
 
 All notable changes to the Laravel API Generator VS Code extension will be documented in this file.
 
-## [Unreleased]
+## [1.6.0] - 2026-12-29
+
+Pairs with `nameless/laravel-api-generator` 4.5 and still works with 3.9 or later.
 
 ### Added
 - Importing a database table into the form brings its unique columns and, on MySQL and MariaDB, its enum values. Needs package 4.5.
