@@ -4,6 +4,15 @@ export interface TableColumn {
     nullable: boolean;
     unique?: boolean;
     enum?: string[];
+    default?: string | null;
+    auto_increment?: boolean;
+}
+
+export interface TableDescription {
+    table: string;
+    columns: TableColumn[];
+    soft_deletes: boolean;
+    primary_key?: TableColumn | null;
 }
 
 export interface ImportedField {
@@ -12,6 +21,21 @@ export interface ImportedField {
     nullable: boolean;
     unique: boolean;
     enumValues: string[];
+    default?: string;
+    primary: boolean;
+}
+
+/**
+ * The package numbers the id itself, so only a key the database does not number is a field.
+ */
+export function importedFields(description: TableDescription): ImportedField[] {
+    const key = description.primary_key;
+    const fields = description.columns.map(importedField);
+    if (!key || key.auto_increment) {
+        return fields;
+    }
+
+    return [{ ...importedField({ ...key, default: null }), primary: true }, ...fields.filter((field) => field.name !== key.name)];
 }
 
 /**
@@ -27,5 +51,7 @@ export function importedField(column: TableColumn): ImportedField {
         nullable: column.nullable,
         unique: column.unique === true,
         enumValues: isEnum ? values : [],
+        ...(column.default ? { default: column.default } : {}),
+        primary: false,
     };
 }
